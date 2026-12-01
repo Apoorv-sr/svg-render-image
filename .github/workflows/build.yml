@@ -1,0 +1,29 @@
+name: build svg-render image
+# Built only on purpose (a push or the Run button), never on a timer: a new Chrome could change the pictures.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: date tag
+        run: echo "D=$(date -u +%Y%m%d)" >> "$GITHUB_ENV"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/apoorv-sr/svg-render:latest
+            ghcr.io/apoorv-sr/svg-render:${{ env.D }}
+          labels: org.opencontainers.image.source=https://github.com/Apoorv-sr/svg-render-image
